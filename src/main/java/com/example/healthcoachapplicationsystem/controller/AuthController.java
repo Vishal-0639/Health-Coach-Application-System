@@ -18,8 +18,11 @@ public class AuthController {
     private AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody UserRequest request) {
-        return ResponseEntity.ok(authService.register(request));
+    public ResponseEntity<java.util.Map<String, String>> register(@Valid @RequestBody UserRequest request) {
+        authService.register(request);
+        java.util.Map<String, String> response = new java.util.HashMap<>();
+        response.put("message", "User registered successfully.");
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")
