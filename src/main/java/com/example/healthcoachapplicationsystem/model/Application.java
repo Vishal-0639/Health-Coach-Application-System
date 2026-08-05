@@ -36,7 +36,7 @@ public class Application {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime submissionDate;
-
+    //test
     @Column(nullable = false)
     private String applicationCycle;
 
