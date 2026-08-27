@@ -1,4 +1,4 @@
-const Sidebar = ({ logo = "🌱 Health Coach", menuItems = [], activeItem, onItemClick, onLogout }) => {
+const Sidebar = ({ logo = "Health Coach", menuItems = [], activeItem, onItemClick, onLogout }) => {
     return (
         <div className="sidebar">
             <div className="sidebar-top">

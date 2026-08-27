@@ -35,6 +35,20 @@ const AdminApplications = ({ applications = [] }) => {
         }
     };
 
+    const handleViewFile = async (docId) => {
+        try {
+            const response = await api.get(`/documents/${docId}/view`, {
+                responseType: "blob"
+            });
+            const blob = new Blob([response.data], { type: response.headers["content-type"] });
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, "_blank");
+        } catch (err) {
+            console.error("Error viewing file:", err);
+            alert("Failed to load document view. Please ensure you are authorized.");
+        }
+    };
+
     const filteredApps = applications.filter((app) => {
         const applicantName = app.applicant?.name?.toLowerCase() || "";
         const applicantEmail = app.applicant?.email?.toLowerCase() || "";
@@ -136,7 +150,13 @@ const AdminApplications = ({ applications = [] }) => {
                                             {docs.map((doc) => (
                                                 <div key={doc.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", border: "1px solid #eee", borderRadius: "8px", fontSize: "13px" }}>
                                                     <span>{doc.documentName}</span>
-                                                    <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#4299e1", textDecoration: "none", fontWeight: "600" }}>View Link</a>
+                                                    <button 
+                                                        className="card-btn" 
+                                                        style={{ background: "rgba(66,153,225,0.1)", color: "#3182ce", padding: "6px 12px", fontSize: "12px" }}
+                                                        onClick={() => handleViewFile(doc.id)}
+                                                    >
+                                                        View Document
+                                                    </button>
                                                 </div>
                                             ))}
                                         </div>

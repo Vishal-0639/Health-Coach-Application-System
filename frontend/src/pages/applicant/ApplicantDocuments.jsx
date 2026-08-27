@@ -132,6 +132,20 @@ const ApplicantDocuments = ({ applications = [], onUpload, onDelete }) => {
         }
     };
 
+    const handleViewFile = async (docId) => {
+        try {
+            const response = await api.get(`/documents/${docId}/view`, {
+                responseType: "blob"
+            });
+            const blob = new Blob([response.data], { type: response.headers["content-type"] });
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, "_blank");
+        } catch (err) {
+            console.error("Error viewing file:", err);
+            alert("Failed to load document view. Please ensure you are authorized.");
+        }
+    };
+
     return (
         <div className="activity-section">
             <h2>Required Support Documents</h2>
@@ -221,8 +235,14 @@ const ApplicantDocuments = ({ applications = [], onUpload, onDelete }) => {
                                 <div key={doc.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", border: "1px solid #eee", borderRadius: "8px" }}>
                                     <div>
                                         <strong style={{ fontSize: "15px" }}>{doc.documentName}</strong>
-                                        <div style={{ fontSize: "13px" }}>
-                                            <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#4299e1", textDecoration: "none" }}>View File Link</a>
+                                        <div style={{ fontSize: "13px", marginTop: "4px" }}>
+                                            <button 
+                                                className="card-btn" 
+                                                style={{ background: "rgba(66,153,225,0.1)", color: "#3182ce", padding: "6px 12px", fontSize: "12px" }}
+                                                onClick={() => handleViewFile(doc.id)}
+                                            >
+                                                View File
+                                            </button>
                                         </div>
                                     </div>
                                     <button className="card-btn" style={{ background: "rgba(229,62,62,0.1)", color: "#e53e3e" }} onClick={() => handleDelete(doc.id)}>Delete</button>

@@ -115,7 +115,7 @@ const ReviewerDashboard = () => {
     return (
         <div className="dashboard-container">
             <Sidebar
-                logo="🌱 Health Coach"
+                logo="Health Coach"
                 menuItems={menuItems}
                 activeItem={activeTab}
                 onItemClick={setActiveTab}

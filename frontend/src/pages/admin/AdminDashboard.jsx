@@ -68,10 +68,6 @@ const AdminDashboard = () => {
     };
 
     const handleDeleteUser = async (userId) => {
-        if (!window.confirm("Are you sure you want to delete this user?")) {
-            return;
-        }
-
         setError("");
         setSuccessMessage("");
         try {
@@ -155,7 +151,7 @@ const AdminDashboard = () => {
     return (
         <div className="dashboard-container">
             <Sidebar
-                logo="🌱 Health Coach"
+                logo="Health Coach"
                 menuItems={menuItems}
                 activeItem={activeTab}
                 onItemClick={setActiveTab}

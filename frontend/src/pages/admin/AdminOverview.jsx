@@ -62,7 +62,6 @@ const AdminOverview = ({ users = [], applications = [], notifications = [], onTa
                 />
             </div>
 
-            {/* DATE RANGE PERIOD REPORTING */}
             <div className="activity-section" style={{ marginTop: "30px" }}>
                 <h2>Applications Period Report</h2>
                 <div style={{ display: "flex", gap: "15px", marginBottom: "20px", alignItems: "flex-end", flexWrap: "wrap" }}>

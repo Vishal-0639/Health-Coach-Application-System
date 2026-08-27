@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Modal from "../../components/Modal";
 
 const AdminUsers = ({ users = [], currentUserEmail, onCreateUser, onDeleteUser }) => {
     const [name, setName] = useState("");
@@ -8,6 +9,9 @@ const AdminUsers = ({ users = [], currentUserEmail, onCreateUser, onDeleteUser }
     const [error, setError] = useState("");
     const [successMsg, setSuccessMsg] = useState("");
     const [submitting, setSubmitting] = useState(false);
+
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [targetUserId, setTargetUserId] = useState(null);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -64,7 +68,10 @@ const AdminUsers = ({ users = [], currentUserEmail, onCreateUser, onDeleteUser }
                                             <button
                                                 className="card-btn"
                                                 style={{ background: "rgba(229,62,62,0.1)", color: "#e53e3e" }}
-                                                onClick={() => onDeleteUser(u.id)}
+                                                onClick={() => {
+                                                    setTargetUserId(u.id);
+                                                    setShowConfirmModal(true);
+                                                }}
                                             >
                                                 Delete
                                             </button>
@@ -153,6 +160,46 @@ const AdminUsers = ({ users = [], currentUserEmail, onCreateUser, onDeleteUser }
                     </button>
                 </form>
             </div>
+
+            <Modal
+                isOpen={showConfirmModal}
+                onClose={() => {
+                    setShowConfirmModal(false);
+                    setTargetUserId(null);
+                }}
+                title="Confirm Action"
+            >
+                <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                    <p style={{ margin: 0, fontSize: "15px", color: "#333", lineHeight: "1.5" }}>
+                        Are you sure you want to delete this user? This action is permanent and cannot be undone.
+                    </p>
+                    <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+                        <button
+                            className="card-btn"
+                            style={{ background: "#ccc", color: "#111" }}
+                            onClick={() => {
+                                setShowConfirmModal(false);
+                                setTargetUserId(null);
+                            }}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            className="card-btn"
+                            style={{ background: "#e53e3e", color: "white" }}
+                            onClick={async () => {
+                                setShowConfirmModal(false);
+                                if (targetUserId) {
+                                    await onDeleteUser(targetUserId);
+                                }
+                                setTargetUserId(null);
+                            }}
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 };

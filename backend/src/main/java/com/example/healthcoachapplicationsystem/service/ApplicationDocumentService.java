@@ -1,6 +1,7 @@
 package com.example.healthcoachapplicationsystem.service;
 
 import com.example.healthcoachapplicationsystem.dto.ApplicationDocumentResponse;
+import com.example.healthcoachapplicationsystem.enums.Role;
 import com.example.healthcoachapplicationsystem.exception.BadRequestException;
 import com.example.healthcoachapplicationsystem.exception.ResourceNotFoundException;
 import com.example.healthcoachapplicationsystem.mapper.ApplicationDocumentMapper;
@@ -11,11 +12,19 @@ import com.example.healthcoachapplicationsystem.repository.ApplicationDocumentRe
 import com.example.healthcoachapplicationsystem.repository.ApplicationRepository;
 import com.example.healthcoachapplicationsystem.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import java.io.IOException;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,9 +42,6 @@ public class ApplicationDocumentService {
     @Autowired
     private ApplicationDocumentMapper documentMapper;
 
-    @Autowired
-    private S3Service s3Service;
-
     public List<ApplicationDocumentResponse> getDocumentsByApplicationId(Long applicationId) {
         if (!applicationRepository.existsById(applicationId)) {
             throw new ResourceNotFoundException("Application not found with id: " + applicationId);
@@ -46,21 +52,17 @@ public class ApplicationDocumentService {
     }
 
     public ApplicationDocumentResponse addDocument(Long applicationId, MultipartFile file, String documentName) {
-        // 1. Identify logged-in user
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Users user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        // 2. Fetch application
         Application application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found with id: " + applicationId));
 
-        // 3. Verify application belongs to the logged-in applicant
         if (!application.getApplicant().getId().equals(user.getId())) {
             throw new BadRequestException("You are not authorized to upload documents for this application");
         }
 
-        // 4. Validate file
         if (file.isEmpty()) {
             throw new BadRequestException("File is required");
         }
@@ -70,19 +72,31 @@ public class ApplicationDocumentService {
                                      !contentType.equals("image/jpeg") && 
                                      !contentType.equals("image/jpg") && 
                                      !contentType.equals("image/png"))) {
-            throw new BadRequestException("Only PDF, JPG, JPEG, and PNG files are allowed");
+            throw new BadRequestException("Only PDF, JPG, JPEG and PNG files are allowed.");
         }
 
-        // Limit file size to 5MB (5 * 1024 * 1024 bytes)
         if (file.getSize() > 5 * 1024 * 1024) {
-            throw new BadRequestException("File size exceeds the limit of 5MB");
+            throw new BadRequestException("File size must not exceed 5 MB.");
         }
 
         try {
-            // 5. Upload to S3
-            String fileUrl = s3Service.uploadFile(applicationId, file);
+            String originalFileName = file.getOriginalFilename();
+            if (originalFileName == null) {
+                originalFileName = "unnamed";
+            }
+            originalFileName = originalFileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+            String uniqueFileName = UUID.randomUUID().toString() + "-" + originalFileName;
 
-            // 6. Create ApplicationDocument
+            File uploadDir = new File("uploads/applications/" + applicationId + "/documents").getAbsoluteFile();
+            if (!uploadDir.exists()) {
+                Files.createDirectories(uploadDir.toPath());
+            }
+
+            File targetFile = new File(uploadDir, uniqueFileName);
+            Files.copy(file.getInputStream(), targetFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+
+            String fileUrl = "uploads/applications/" + applicationId + "/documents/" + uniqueFileName;
+
             ApplicationDocument doc = ApplicationDocument.builder()
                     .application(application)
                     .documentName(documentName)
@@ -99,24 +113,63 @@ public class ApplicationDocumentService {
     }
 
     public void deleteDocument(Long documentId) {
-        // 1. Identify logged-in user
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Users user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        // 2. Find document
         ApplicationDocument doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + documentId));
 
-        // 3. Verify ownership (only the applicant who owns the application can delete)
         if (!doc.getApplication().getApplicant().getId().equals(user.getId())) {
             throw new BadRequestException("You are not authorized to delete this document");
         }
 
-        // 4. Delete from S3
-        s3Service.deleteFile(doc.getFileUrl());
+        try {
+            File file = new File(doc.getFileUrl()).getAbsoluteFile();
+            if (file.exists()) {
+                file.delete();
+            }
+        } catch (Exception e) {
+            System.err.println("Warning: Failed to delete local file: " + e.getMessage());
+        }
 
-        // 5. Delete from DB
         documentRepository.delete(doc);
+    }
+
+    public ResponseEntity<Resource> viewDocumentFile(Long documentId) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Users user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        ApplicationDocument doc = documentRepository.findById(documentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + documentId));
+
+        if (user.getRole() == Role.APPLICANT) {
+            if (!doc.getApplication().getApplicant().getId().equals(user.getId())) {
+                throw new BadRequestException("You are not authorized to view this document");
+            }
+        }
+
+        File file = new File(doc.getFileUrl()).getAbsoluteFile();
+        if (!file.exists()) {
+            throw new ResourceNotFoundException("Physical file not found on disk");
+        }
+
+        Resource resource = new FileSystemResource(file);
+
+        String contentType = "application/octet-stream";
+        String lower = doc.getFileUrl().toLowerCase();
+        if (lower.endsWith(".pdf")) {
+            contentType = "application/pdf";
+        } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+            contentType = "image/jpeg";
+        } else if (lower.endsWith(".png")) {
+            contentType = "image/png";
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + doc.getDocumentName() + "\"")
+                .body(resource);
     }
 }

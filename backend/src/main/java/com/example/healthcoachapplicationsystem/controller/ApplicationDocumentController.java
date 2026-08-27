@@ -37,4 +37,10 @@ public class ApplicationDocumentController {
         documentService.deleteDocument(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/documents/{id}/view")
+    @PreAuthorize("hasAnyRole('ADMIN', 'REVIEWER', 'APPLICANT')")
+    public ResponseEntity<org.springframework.core.io.Resource> viewDocument(@PathVariable Long id) {
+        return documentService.viewDocumentFile(id);
+    }
 }
