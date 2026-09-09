@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Modal from "../../components/Modal";
+import PasswordInput from "../../components/PasswordInput";
 
 const AdminUsers = ({ users = [], currentUserEmail, onCreateUser, onDeleteUser }) => {
     const [name, setName] = useState("");
@@ -127,9 +128,8 @@ const AdminUsers = ({ users = [], currentUserEmail, onCreateUser, onDeleteUser }
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                         <label htmlFor="password" style={{ fontSize: "13px", fontWeight: "bold" }}>Password:</label>
-                        <input
+                        <PasswordInput
                             id="password"
-                            type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Min 6 characters"

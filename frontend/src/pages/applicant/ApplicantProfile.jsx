@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import api from "../../api";
 import Loading from "../../components/Loading";
 import ErrorMessage from "../../components/ErrorMessage";
+import PasswordInput from "../../components/PasswordInput";
 
 const ApplicantProfile = () => {
     const [profile, setProfile] = useState(null);
@@ -119,9 +120,8 @@ const ApplicantProfile = () => {
                 <form onSubmit={handleChangePassword} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
                         <label htmlFor="currentPassword" style={{ fontSize: "14px", fontWeight: "bold" }}>Current Password:</label>
-                        <input
+                        <PasswordInput
                             id="currentPassword"
-                            type="password"
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
                             style={{ padding: "10px", borderRadius: "8px", border: "1px solid #ccc" }}
@@ -130,9 +130,8 @@ const ApplicantProfile = () => {
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
                         <label htmlFor="newPassword" style={{ fontSize: "14px", fontWeight: "bold" }}>New Password:</label>
-                        <input
+                        <PasswordInput
                             id="newPassword"
-                            type="password"
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
                             style={{ padding: "10px", borderRadius: "8px", border: "1px solid #ccc" }}

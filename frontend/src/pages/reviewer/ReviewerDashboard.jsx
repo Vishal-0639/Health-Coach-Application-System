@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api";
 import Sidebar from "../../components/Sidebar";
 import Loading from "../../components/Loading";
@@ -11,11 +11,17 @@ import ReviewerProfile from "./ReviewerProfile";
 
 const ReviewerDashboard = () => {
     const navigate = useNavigate();
+    const { tab } = useParams();
     const token = localStorage.getItem("token");
     const role = localStorage.getItem("role");
     const email = localStorage.getItem("email") || "Reviewer";
 
-    const [activeTab, setActiveTab] = useState("dashboard");
+    const validTabs = ["dashboard", "applications", "notifications", "profile"];
+    const activeTab = tab && validTabs.includes(tab) ? tab : "dashboard";
+
+    const handleTabChange = (tabId) => {
+        navigate(`/reviewer/${tabId}`);
+    };
 
     const [applications, setApplications] = useState([]);
     const [notifications, setNotifications] = useState([]);
@@ -88,7 +94,7 @@ const ReviewerDashboard = () => {
                     <ReviewerOverview
                         applications={applications}
                         notifications={notifications}
-                        onTabChange={setActiveTab}
+                        onTabChange={handleTabChange}
                     />
                 );
             case "applications":
@@ -118,7 +124,7 @@ const ReviewerDashboard = () => {
                 logo="Health Coach"
                 menuItems={menuItems}
                 activeItem={activeTab}
-                onItemClick={setActiveTab}
+                onItemClick={handleTabChange}
                 onLogout={handleLogout}
             />
 

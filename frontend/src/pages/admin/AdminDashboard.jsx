@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api";
 import Sidebar from "../../components/Sidebar";
 import Loading from "../../components/Loading";
@@ -12,11 +12,17 @@ import AdminProfile from "./AdminProfile";
 
 const AdminDashboard = () => {
     const navigate = useNavigate();
+    const { tab } = useParams();
     const token = localStorage.getItem("token");
     const role = localStorage.getItem("role");
     const email = localStorage.getItem("email") || "Admin";
 
-    const [activeTab, setActiveTab] = useState("dashboard");
+    const validTabs = ["dashboard", "users", "applications", "notifications", "profile"];
+    const activeTab = tab && validTabs.includes(tab) ? tab : "dashboard";
+
+    const handleTabChange = (tabId) => {
+        navigate(`/admin/${tabId}`);
+    };
 
     const [users, setUsers] = useState([]);
     const [applications, setApplications] = useState([]);
@@ -120,7 +126,7 @@ const AdminDashboard = () => {
                         users={users}
                         applications={applications}
                         notifications={notifications}
-                        onTabChange={setActiveTab}
+                        onTabChange={handleTabChange}
                     />
                 );
             case "users":
@@ -154,7 +160,7 @@ const AdminDashboard = () => {
                 logo="Health Coach"
                 menuItems={menuItems}
                 activeItem={activeTab}
-                onItemClick={setActiveTab}
+                onItemClick={handleTabChange}
                 onLogout={handleLogout}
             />
 

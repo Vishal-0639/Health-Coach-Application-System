@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import PasswordInput from "../../components/PasswordInput";
 
 const Register = () => {
     const [name, setName] = useState("");
@@ -39,7 +40,7 @@ const Register = () => {
             setPassword("");
 
             setTimeout(() => {
-                navigate("/");
+                navigate("/login");
             }, 2000);
 
         } catch (error) {
@@ -99,8 +100,7 @@ const Register = () => {
 
                     <div>
                         <label htmlFor="password">Password:</label>
-                        <input
-                            type="password"
+                        <PasswordInput
                             id="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
@@ -122,15 +122,32 @@ const Register = () => {
                     <p className="success-message">{message}</p>
                 )}
 
-                <p>Already have an account?</p>
+                <p style={{ marginTop: "15px", marginBottom: "6px" }}>Already have an account?</p>
 
                 <button
                     type="button"
-                    style={{ background: "none", border: "none", color: "#111", fontWeight: "bold", cursor: "pointer", textDecoration: "underline", fontSize: "15px" }}
-                    onClick={() => navigate("/")}
+                    style={{ background: "none", border: "none", color: "#111", fontWeight: "bold", cursor: "pointer", textDecoration: "underline", fontSize: "15px", marginBottom: "15px" }}
+                    onClick={() => navigate("/login")}
                 >
                     Login
                 </button>
+
+                <div>
+                    <button
+                        type="button"
+                        onClick={() => navigate("/")}
+                        style={{
+                            background: "none",
+                            border: "none",
+                            color: "#666",
+                            fontSize: "13px",
+                            cursor: "pointer",
+                            textDecoration: "none"
+                        }}
+                    >
+                        ← Back to Home
+                    </button>
+                </div>
             </div>
         </div>
     );

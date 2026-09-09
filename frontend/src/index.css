@@ -81,6 +81,34 @@ body {
     background: #333;
 }
 
+.login-box button.password-toggle-btn,
+.register-box button.password-toggle-btn,
+button.password-toggle-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 50% !important;
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    box-shadow: none !important;
+    color: #666 !important;
+    cursor: pointer !important;
+}
+
+.login-box button.password-toggle-btn:hover,
+.register-box button.password-toggle-btn:hover,
+button.password-toggle-btn:hover {
+    background: rgba(0, 0, 0, 0.06) !important;
+    color: #111 !important;
+}
+
 .login-box a {
     color: #111;
     font-weight: bold;
