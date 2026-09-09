@@ -152,23 +152,23 @@ healthcoachapplicationsystem/
 #### 1. Configure the Database
 Ensure your MySQL server is running and create a new schema:
 ```sql
-CREATE DATABASE vvi;
+CREATE DATABASE healthcoach_db;
 ```
 
 #### 2. Configure Application Properties
-Review `backend/src/main/resources/application.properties` to ensure credentials match your MySQL setup:
+Update `backend/src/main/resources/application.properties` with your local database credentials:
 ```properties
 spring.application.name=healthcoachapplicationsystem
 
-spring.datasource.url=jdbc:mysql://localhost:3306/vvi
-spring.datasource.username=root
-spring.datasource.password=root
+spring.datasource.url=jdbc:mysql://localhost:3306/healthcoach_db
+spring.datasource.username=YOUR_MYSQL_USERNAME
+spring.datasource.password=YOUR_MYSQL_PASSWORD
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
 
 # JWT Configurations
-jwt.secret=9a76384bf8e782e42c2bfa352d5817c1c045b85a3c61b2b8e3a24c5b1c68e1a1
+jwt.secret=YOUR_SECURE_256_BIT_SECRET_KEY_BASE64_OR_HEX
 jwt.expiration=3600000
 ```
 
