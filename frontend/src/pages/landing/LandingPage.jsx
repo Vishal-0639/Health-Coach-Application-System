@@ -6,7 +6,7 @@ const LandingPage = () => {
 
     return (
         <div className="landing-container">
-            {/* Top Navigation Bar with Login & Register on Right Top */}
+           
             <header className="landing-nav">
                 <div className="landing-nav-brand" onClick={() => navigate("/")}>
                     <h1 className="landing-brand-title">Health Coach Application System</h1>
@@ -27,10 +27,8 @@ const LandingPage = () => {
                     </button>
                 </div>
             </header>
-
-            {/* Main Landing Content */}
             <main className="landing-content">
-                {/* Hero Card */}
+                
                 <section className="landing-hero-card">
                     <div className="landing-pill">
                         <span>✦</span> Official Certification & Onboarding System
@@ -60,7 +58,6 @@ const LandingPage = () => {
                         </button>
                     </div>
 
-                    {/* Stats / Trust Badges */}
                     <div className="landing-stats-bar">
                         <div className="landing-stat-item">
                             <span className="landing-stat-number">100%</span>
@@ -77,7 +74,6 @@ const LandingPage = () => {
                     </div>
                 </section>
 
-                {/* System Capabilities Section */}
                 <section style={{ width: "100%" }}>
                     <div className="landing-section-header">
                         <h3 className="landing-section-title">Platform Features</h3>
@@ -113,7 +109,6 @@ const LandingPage = () => {
                     </div>
                 </section>
 
-                {/* How It Works Section */}
                 <section className="landing-steps-section">
                     <div className="landing-section-header" style={{ marginBottom: 0 }}>
                         <h3 className="landing-section-title">How It Works</h3>
@@ -150,7 +145,6 @@ const LandingPage = () => {
                 </section>
             </main>
 
-            {/* Simple Clean Footer */}
             <footer className="landing-footer">
                 <div className="landing-footer-content">
                     <div>
