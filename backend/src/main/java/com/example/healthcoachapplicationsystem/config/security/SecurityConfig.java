@@ -45,8 +45,16 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                Arrays.asList("http://localhost:5173")
+        configuration.setAllowedOriginPatterns(
+                Arrays.asList(
+                        "http://localhost:5173",
+                        "http://localhost:3000",
+                        "https://*.vercel.app",
+                        "https://*.netlify.app",
+                        "https://*.onrender.com",
+                        "https://*.railway.app",
+                        "*"
+                )
         );
 
         configuration.setAllowedMethods(

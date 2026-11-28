@@ -1,0 +1,16 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+.env
+.env.local
+
+# Build outputs
+target/
+dist/
+node_modules/
+
+# Local uploads
+uploads/
